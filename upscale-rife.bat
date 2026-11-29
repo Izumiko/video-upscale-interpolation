@@ -1,24 +1,39 @@
 @echo off
+chcp 65001 >nul
+setlocal
 
-:: ¼ì²éÊÇ·ñ´«ÈëÁËÎÄ¼ş
 if "%~1" == "" (
-    echo Çë½«Òª´¦ÀíµÄÊÓÆµÎÄ¼şÍÏ×§µ½´Ë .bat ÎÄ¼şÉÏ£¡
+    echo è¯·å°†è¦å¤„ç†çš„è§†é¢‘æ–‡ä»¶ï¼ˆæ”¯æŒåŒæ—¶æ‹–æ‹½å¤šä¸ªæ–‡ä»¶ï¼‰æ‹–æ‹½åˆ°æ­¤ .bat æ–‡ä»¶ä¸Šï¼
     pause
-    exit /b
+    exit /b 1
 )
-:: »ñÈ¡ÊäÈëÎÄ¼şµÄÍêÕûÂ·¾¶
-set "INPUT=%~f1"
-:: ×Ô¶¯Éú³ÉÊä³öÎÄ¼şÃû£¨ÔÚÔ­ÎÄ¼şÃûºó¼ÓÉÏ _1080p_10bit£©
-set "OUTPUT=%~dpn1_1080p_10bit.mkv"
+
+set "PROJECT_DIR=%~dp0."
 set "SCRIPT=%~dp0src\upscale.py"
 
-echo ÕıÔÚ´¦Àí: %INPUT%
-echo Êä³öÎÄ¼ş: %OUTPUT%
-
-:: Ö´ĞĞÑ¹ÖÆÃüÁî£¨×¢ÒâÕâÀï¶ÔÒôÆµµÄ²Ù×÷¿ÉÄÜ»áÒòÎªĞèÒªÌáÈ¡Ô­ÊÓÆµÒôÆµ¶øÉÔÎ¢²»Í¬£©
-:: Èç¹ûÒª¸´ÖÆÒôÆµ£¬ffmpeg ĞèÒªÍ¬Ê±½ÓÊÕÊÓÆµÁ÷(pipe)ºÍÔ­Ê¼ÎÄ¼şµÄÒôÆµÁ÷
-uv run --project "%~dp0." vspipe -a input_file="%INPUT%" -a rife=1 -c y4m "%SCRIPT%" - | ffmpeg -hide_banner -i pipe: -i "%INPUT%" -map 0:v -map 1:a -c:v libx265 -crf 21 -profile:v main10 -pix_fmt yuv420p10le -c:a aac -b:a 256k -y "%OUTPUT%"
+for %%F in (%*) do (
+    call :process_one "%%~fF"
+)
 
 echo.
-echo ´¦ÀíÍê³É£¡
+echo å…¨éƒ¨ä»»åŠ¡ç»“æŸï¼
 pause
+exit /b 0
+
+:process_one
+set "INPUT=%~f1"
+set "OUTPUT=%~dpn1_1080p_10bit.mkv"
+
+echo ============================================================
+echo æ­£åœ¨å¤„ç†: "%INPUT%"
+echo è¾“å‡ºæ–‡ä»¶: "%OUTPUT%"
+echo ============================================================
+
+uv run --project "%PROJECT_DIR%" vspipe -a input_file="%INPUT%" -a rife=1 -c y4m "%SCRIPT%" - | ffmpeg -hide_banner -i pipe: -i "%INPUT%" -map 0:v:0 -map 1:a? -map 1:s? -map 1:t? -map_chapters 1 -c:v libx265 -crf 21 -profile:v main10 -pix_fmt yuv420p10le -x265-params "aq-mode=3" -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a copy -c:s copy -y "%OUTPUT%"
+
+if errorlevel 1 (
+    echo [é”™è¯¯] å¤„ç†å¤±è´¥: "%INPUT%"
+) else (
+    echo [å®Œæˆ] å·²è¾“å‡º: "%OUTPUT%"
+)
+exit /b

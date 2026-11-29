@@ -1,16 +1,17 @@
 # upscale + rife
 
+针对 480p / 720p 番剧（16:9）的 VapourSynth 超分与智能插帧脚本，输出 1080p 10-bit HEVC MKV。
+
 ## 安装说明
 
-1. 同步环境`uv sync`
-2. 下载插件[VapourSynth-RIFE-ncnn-Vulkan](https://github.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan/releases)，放到`plugins`目录
-3. 下载插件[VMAF](https://github.com/HomeOfVapourSynthEvolution/VapourSynth-VMAF/releases)，放到`plugins`目录
-4. 下载[rife模型](https://github.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan/tree/master/models)放到`models`目录
-5. 下载[HSR模型](https://github.com/KyokuSai/HSR)放到`models`目录
+1. 同步环境：`uv sync`
+2. 下载插件 [VapourSynth-RIFE-ncnn-Vulkan](https://github.com/HomeOfVapourSynthEvolution/VapourSynth-RIFE-ncnn-Vulkan/releases)，将 `librife_windows_x86-64.dll` 放到 `plugins` 目录
+3. 下载 [RIFE 模型](https://github.com/HomeOfVapourSynthEvolution/VapourSynth-RIFE-ncnn-Vulkan/tree/master/models)（默认使用 `rife-v4.26_ensembleFalse`）放到 `models` 目录
+4. 下载 [HSR 模型](https://github.com/KyokuSai/HSR)（默认使用 `2x_HSR_V3_compact_fp16_op18.onnx`）放到 `models` 目录
 
 ## 使用说明
 
-把视频文件拖动到upscale-rife.bat上执行放大和插帧
+将一个或多个视频文件直接拖拽到 `upscale-rife.bat` 上即可批量执行超分与插帧，输出文件保存在原视频同级目录下的 `*_1080p_10bit.mkv`（无损保留原音轨、字幕、字体附件及章节）。
 
 ## 备注
 

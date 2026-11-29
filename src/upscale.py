@@ -1,132 +1,311 @@
+from collections import Counter
+from pathlib import Path
+import sys
 import vapoursynth as vs
 from vapoursynth import core
-import os
-from pathlib import Path
 
-root_dir = Path(__file__).resolve().parents[1]
+ROOT_DIR = Path(__file__).resolve().parents[1]
 
-# === 设置区域 ===
-# 使用 fp16 的 ONNX 模型
-MODEL_PATH_HSR = str(root_dir / "models" / "2x_HSR_V3_compact_fp32_op18.onnx")
-# RIFE 模型目录 (需要指向包含 rife 模型的文件夹，或者指定具体版本)
-# 对应 https://github.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan
-# 如果插件已正确安装且模型在默认位置，model_path 可不填或填版本号
-MODEL_PATH_RIFE = str(root_dir / "models" / "rife-v4.26_ensembleFalse")
-RIFE_MODEL_VER = 72 # 72 = rife-v4.26 (ensemble=False)
-# =================
+MODEL_PATH_HSR = str(ROOT_DIR / "models" / "2x_HSR_V3_compact_fp16_op18.onnx")
+MODEL_PATH_RIFE = str(ROOT_DIR / "models" / "rife-v4.26_ensembleFalse")
 
-# 接收名为 'input_file' 的参数，如果没有传入，则默认使用 'input.mp4' 防止脚本在编辑器中报错
-VIDEO_INPUT = globals().get('input_file', 'input.mp4')
-USE_RIFE = int(globals().get('rife', 0))
-# needs_deint = int(globals().get('deint', 0))
+TARGET_WIDTH = 1920
+TARGET_HEIGHT = 1080
 
-if not hasattr(core, "rife"):
-    core.std.LoadPlugin(
-        str(root_dir / "plugins" / "librife_windows_x86-64.dll")
+# VDecimate 32x32 块最大差异阈值（经 3x3 中值滤波去压缩噪点后的归一化阈值 0.95）
+# 实测：重复帧/静止帧约为 0.2~0.85，微小口型变化 > 1.1，可精准区分重复帧与局部微动
+DUP_BLOCK_DIFF_LIMIT = int(0.95 * 32 * 32 * 255 / 100)
+
+VIDEO_INPUT = globals().get("input_file", "input.mp4")
+USE_RIFE = int(globals().get("rife", 0))
+
+
+def log(msg: str) -> None:
+    print(f"[upscale] {msg}", file=sys.stderr)
+
+
+def to_gray8(clip: vs.VideoNode) -> vs.VideoNode:
+    if clip.format.bits_per_sample == 8:
+        return core.std.ShufflePlanes(clip, 0, vs.GRAY)
+    return core.resize.Point(clip, format=vs.GRAY8)
+
+
+def load_source(path: str) -> vs.VideoNode:
+    try:
+        return core.ffms2.Source(path)
+    except AttributeError:
+        return core.lsmas.LWLibavSource(path)
+
+
+def deinterlace(clip: vs.VideoNode) -> vs.VideoNode:
+    num = clip.num_frames
+    ratios = (0.05, 0.15, 0.30, 0.45, 0.60, 0.75, 0.90)
+    sample_indices = sorted({min(num - 1, max(0, int(num * r))) for r in ratios})
+
+    fields = [
+        fb
+        for idx in sample_indices
+        if (fb := clip.get_frame(idx).props.get("_FieldBased", 0)) > 0
+    ]
+    if not fields:
+        log("检测到逐行片源，跳过反交错。")
+        return clip
+
+    field_based = Counter(fields).most_common(1)[0][0]
+    # VapourSynth _FieldBased: 1 = BFF, 2 = TFF；vivtc.VFM order: 0 = BFF, 1 = TFF
+    order = 0 if field_based == 1 else 1
+    tff = order == 1
+    order_name = "TFF" if tff else "BFF"
+
+    # 对残留拉丝帧（如 24p 动画叠加 60i 滚动字幕）使用 Bob 兜底，正常胶卷帧无损场匹配
+    deint_fallback = core.resize.Bob(clip, tff=tff)[::2]
+    matched = core.vivtc.VFM(clip, order=order, clip2=deint_fallback)
+
+    fps = clip.fps_num / clip.fps_den if clip.fps_den else 0.0
+    if 28.5 <= fps <= 30.5 and num >= 10:
+        probe = core.vivtc.VDecimate(
+            core.std.Median(to_gray8(matched)), chroma=False, dryrun=True
+        )
+        motion_cycles = 0
+        telecine_cycles = 0
+        for idx in sample_indices:
+            base_idx = (idx // 5) * 5
+            if base_idx == 0 or base_idx + 5 > num:
+                continue
+            diffs = [
+                probe.get_frame(base_idx + k).props["VDecimateMaxBlockDiff"]
+                for k in range(5)
+            ]
+            if max(diffs) > DUP_BLOCK_DIFF_LIMIT * 2:
+                motion_cycles += 1
+                if min(diffs) < DUP_BLOCK_DIFF_LIMIT * 2:
+                    telecine_cycles += 1
+
+        if motion_cycles == 0 or telecine_cycles * 2 >= motion_cycles:
+            log(f"检测到 3:2 Telecine 片源 ({order_name})，已执行 IVTC 还原 23.976fps。")
+            return core.vivtc.VDecimate(matched)
+
+        log(f"检测到原生 29.97i 隔行片源 ({order_name})，执行反交错并保留原帧率。")
+        return matched
+
+    log(f"检测到隔行标记 ({order_name})，执行场匹配反交错。")
+    return matched
+
+
+def normalize_color_props(clip: vs.VideoNode) -> vs.VideoNode:
+    props = clip.get_frame(0).props
+    is_hd = clip.height >= 720 or clip.width >= 1280
+    fps = clip.fps_num / clip.fps_den if clip.fps_den else 0.0
+    is_pal_sd = not is_hd and (
+        clip.height >= 560 or 24.9 <= fps <= 25.1 or props.get("_Matrix") == 5
     )
-if not hasattr(core, "vmaf"):
-    core.std.LoadPlugin(
-        str(root_dir / "plugins" / "VMAF.dll")
-    )
 
-# 1. 加载视频
-# 优先用 ffms2，没有则尝试 lsmas
-try:
-    clip = core.ffms2.Source(VIDEO_INPUT)
-except AttributeError:
-    clip = core.lsmas.LWLibavSource(VIDEO_INPUT)
+    # H.273 标准值: 1=BT.709, 2=未指定, 5=BT.470BG(PAL), 6=SMPTE170M/BT.601(NTSC)
+    default_matrix = 1 if is_hd else (5 if is_pal_sd else 6)
+    default_transfer = 1 if is_hd else 6
+    default_primaries = 1 if is_hd else (5 if is_pal_sd else 6)
 
-# 获取第一帧的属性
-first_frame = clip.get_frame(0)
-# _FieldBased: 0 = 逐行(Progressive), 1 = 底场优先(BFF), 2 = 顶场优先(TFF)
-field_based = first_frame.props.get('_FieldBased', 0)
+    overrides = {}
+    if props.get("_Matrix", 2) == 2:
+        overrides["_Matrix"] = default_matrix
+    if props.get("_Transfer", 2) == 2:
+        overrides["_Transfer"] = default_transfer
+    if props.get("_Primaries", 2) == 2:
+        overrides["_Primaries"] = default_primaries
 
-if field_based > 0:
-    # 检测到交错，调用反交错滤镜
-    # === IVTC (反胶卷过带) ===
-    # 这一步会把 29.97fps 的隔行视频还原回 23.976fps 的无拉丝视频
-    # order=1 代表 Top Field First (TFF)，绝大多数高清/DVD视频都是这个
-    # 如果画面还是有拉丝，尝试改成 order=0
-    clip = core.vivtc.VFM(clip, order=1)
-    clip = core.vivtc.VDecimate(clip)
-    print("检测到交错视频，已开启反交错处理。")
-else:
-    print("检测到逐行视频，跳过反交错。")
+    if overrides:
+        clip = core.std.SetFrameProps(clip, **overrides)
+    return clip
 
-if USE_RIFE > 0:
-    # 必须先进行场景检测，防止转场鬼影
-    # sc_threshold 通常 0.1 到 0.15 适合动画
-    # clip = core.misc.SCDetect(clip, threshold=0.15)
-    clip = core.scd.Detect(clip, thresh=25) # Range is 1 to 254 * 2 ^ (bitdepth - 8)
 
-# 2. 预处理：转换为 32位浮点 RGB (AI 模型需求)
-# AI 放大在 RGB 空间进行，这样效果最好
-# BT.601 NTSC: 170m
-# BT.601 PAL: 470bg
-# BT.709: 709
-clip = core.resize.Bicubic(clip, format=vs.RGBS, matrix_in_s="470bg")
+def double_frames(clip: vs.VideoNode) -> vs.VideoNode:
+    return core.std.Interleave([clip, clip])
 
-# 3. 执行 AI 超分 (2x)
-# 480p (720x480) -> 变 1440x960
-# 720p (1280x720) -> 变 2560x1440
-clip = core.ort.Model(
-    clip,
-    MODEL_PATH_HSR,
-    provider="DML", # AMD DirectML 加速
-    fp16=True,
-    verbosity=2
-)
-# clip = core.ncnn.Model(
-#     clip,
-#     MODEL_PATH,
-#     fp16=True
-# )
 
-if USE_RIFE > 0:
-    # 执行 RIFE
-    # 文档: https://github.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan
-    # 这里演示将视频插帧到 60fps (如果你原片是 23.976，num=60000, den=1001)
-    # 或者使用 multiplier=2 (翻倍)
-    target_fps_num = 60000
-    target_fps_den = 1001
+def interpolate_anime_2x(base: vs.VideoNode, meta: vs.VideoNode) -> vs.VideoNode:
+    """单实例 2 倍整数插帧：
+    - 一拍一 (1s): 补 1/2
+    - 一拍二 (2s): 直接在前后原画间均匀补 1/4, 2/4, 3/4
+    - 一拍三 (3s): 直接在前后原画间均匀补 1/6, 2/6, 3/6, 4/6, 5/6
+    - 刻意静止帧 (连续停留 >=4 帧) 与转场边界: 零插帧直接输出原帧
+    """
+    if base.num_frames < 4:
+        return core.rife.RIFE(
+            base,
+            model_path=MODEL_PATH_RIFE,
+            factor_num=2,
+            factor_den=1,
+            gpu_id=0,
+            gpu_thread=2,
+            tta=False,
+            uhd=False,
+            sc=True,
+            skip=False,
+        )
 
-    clip = core.rife.RIFE(
-        clip,
+    b_p1 = base[1:] + base[-1]
+    b_p2 = base[2:] + base[-1] * 2
+    b_p3 = base[3:] + base[-1] * 3
+
+    # 每个源帧 s 构造 3 组跨度对: (s, s+1), (s, s+2), (s, s+3)，共 6*N 帧
+    # 使用单个 factor=12 (LCM(2,4,6)=12) 的 RIFE 节点按需惰性求值任意精确时间步
+    pairs = core.std.Interleave([base, b_p1, base, b_p2, base, b_p3])
+    bank = core.rife.RIFE(
+        pairs,
         model_path=MODEL_PATH_RIFE,
-        model=RIFE_MODEL_VER,
-        fps_num=target_fps_num,
-        fps_den=target_fps_den,
-        sc=True,     # 开启场景检测利用
-        gpu_id=0,    # 指定 GPU，通常是 0
-        gpu_thread=2,# 如果显卡占用不满可适当增加
+        factor_num=12,
+        factor_den=1,
+        gpu_id=0,
+        gpu_thread=2,
         tta=False,
         uhd=False,
-        skip=True,
-        skip_threshold=60.0
+        sc=False,
+        skip=False,
     )
 
+    def shifted_bank(pair_slot: int, step_k: int, shift_right: int) -> vs.VideoNode:
+        c = bank[pair_slot * 24 + step_k :: 72]
+        if shift_right > 0:
+            c = base[:shift_right] + c[:-shift_right]
+        return double_frames(c)
 
-# 4. 最终调整：统一输出为 1920x1080 (16:9)
-# 这里解决了"480p是1.5:1像素比"的问题：
-# 我们不关心像素比，直接将画面拉伸到目标的 16:9 (1920x1080) 方形像素分辨率即可。
-# 同时设置输出格式为 YUV420P10 (10-bit)，匹配 HEVC Main 10
-clip = core.resize.Lanczos(
-    clip, 
-    width=1920, 
-    height=1080, 
-    format=vs.YUV420P10, # 关键：输出 10bit 色深
-    # format=vs.YUV420P8,
-    matrix_s="709"
-)
+    out_orig = double_frames(base)
+    # 1s: u = 1/2 (6/12)
+    out_1s_1 = shifted_bank(0, 6, 0)
+    # 2s: u = 1/4, 2/4, 3/4 (3/12, 6/12, 9/12)
+    out_2s_1 = shifted_bank(1, 3, 0)
+    out_2s_2 = shifted_bank(1, 6, 1)
+    out_2s_3 = shifted_bank(1, 9, 1)
+    # 3s: u = 1/6 .. 5/6 (2/12 .. 10/12)
+    out_3s_1 = shifted_bank(2, 2, 0)
+    out_3s_2 = shifted_bank(2, 4, 1)
+    out_3s_3 = shifted_bank(2, 6, 1)
+    out_3s_4 = shifted_bank(2, 8, 2)
+    out_3s_5 = shifted_bank(2, 10, 2)
 
-# def print_props(n, f):
-#     print(f"Frame {n}:")
-#     print(f"  Matrix: {f.props.get('_Matrix', 'Unknown')}")
-#     print(f"  ColorRange: {f.props.get('_ColorRange', 'Unknown')}")
-#     print(f"  Primaries: {f.props.get('_Primaries', 'Unknown')}")
-#     print(f"  Transfer: {f.props.get('_Transfer', 'Unknown')}")
-#     return f
-#
-# clip = core.std.FrameEval(clip, print_props, clip)
+    non_dup = core.std.SetFrameProps(
+        meta[0],
+        VDecimateMaxBlockDiff=99_999_999,
+        _SceneChangePrev=1,
+        _SceneChangeNext=1,
+    )
+    props_2x = [
+        double_frames(c)
+        for c in (
+            non_dup * 2 + meta[:-2],
+            non_dup + meta[:-1],
+            non_dup + meta[1:],
+            meta[1:] + non_dup,
+            meta[2:] + non_dup * 2,
+            meta[3:] + non_dup * 3,
+        )
+    ]
 
-clip.set_output()
+    def is_dup(f: vs.VideoFrame) -> bool:
+        return (
+            f.props.get("_SceneChangePrev", 0) == 0
+            and f.props["VDecimateMaxBlockDiff"] < DUP_BLOCK_DIFF_LIMIT
+        )
+
+    def is_cut(f: vs.VideoFrame) -> bool:
+        return f.props.get("_SceneChangePrev", 0) != 0
+
+    def select_frame(n: int, f: list[vs.VideoFrame]) -> vs.VideoNode:
+        sub = n & 1
+        d_m2, d_m1, d_0, d_p1, d_p2, d_p3 = (is_dup(x) for x in f)
+
+        if not d_0:
+            # 当前源帧 i 为新原画起点 s = i
+            if sub == 0:
+                return out_orig
+            if not d_p1:
+                return out_1s_1 if not is_cut(f[3]) else out_orig
+            if not d_p2:
+                return out_2s_1 if not is_cut(f[4]) else out_orig
+            if not d_p3:
+                return out_3s_1 if not is_cut(f[5]) else out_orig
+            return out_orig
+
+        if not d_m1:
+            # 当前源帧 i 为第 1 个重复帧 (s = i - 1)
+            if not d_p1:
+                if is_cut(f[3]):
+                    return out_orig
+                return out_2s_2 if sub == 0 else out_2s_3
+            if not d_p2:
+                if is_cut(f[4]):
+                    return out_orig
+                return out_3s_2 if sub == 0 else out_3s_3
+            return out_orig
+
+        if not d_m2:
+            # 当前源帧 i 为第 2 个重复帧 (s = i - 2)
+            if not d_p1 and not is_cut(f[3]):
+                return out_3s_4 if sub == 0 else out_3s_5
+            return out_orig
+
+        # 连续 >=4 帧的刻意静止画面：全程保持静止原帧；仅在静止结束恢复运动且非转场的最后一拍补半步过渡
+        if sub == 1 and not d_p1 and not is_cut(f[3]):
+            return out_1s_1
+        return out_orig
+
+    return core.std.FrameEval(out_orig, select_frame, prop_src=props_2x)
+
+
+def process_clip(clip: vs.VideoNode, use_rife: bool) -> vs.VideoNode:
+    if use_rife and not hasattr(core, "rife"):
+        core.std.LoadPlugin(str(ROOT_DIR / "plugins" / "librife_windows_x86-64.dll"))
+
+    clip = deinterlace(clip)
+    clip = normalize_color_props(clip)
+
+    meta_clip = None
+    if use_rife:
+        # 在超分前用低分辨率 8-bit 亮度平面完成场景切变与重复帧块差异分析
+        sc_y8 = core.scd.Detect(to_gray8(clip), thresh=25)
+        clip = core.std.CopyFrameProps(
+            clip, sc_y8, props=["_SceneChangeNext", "_SceneChangePrev"]
+        )
+        meta_clip = core.vivtc.VDecimate(
+            core.std.Median(sc_y8), chroma=False, dryrun=True
+        )
+
+    # 转换至 BT.709 色域的 16-bit 半精度浮点 RGBH，直接喂入原生 FP16 ONNX 超分模型
+    clip = core.resize.Bicubic(
+        clip, format=vs.RGBH, primaries_s="709", transfer_s="709"
+    )
+    clip = core.ort.Model(
+        clip,
+        MODEL_PATH_HSR,
+        provider="DML",
+        fp16=True,
+        verbosity=2,
+    )
+
+    if use_rife and meta_clip is not None:
+        # 先缩放到 1920x1080 并转为 RIFE 所需的 32-bit 浮点 RGBS，减少 720p->2K 冗余开销并修正 480p 几何比例
+        clip = core.resize.Lanczos(
+            clip, width=TARGET_WIDTH, height=TARGET_HEIGHT, format=vs.RGBS
+        )
+        clip = core.std.Limiter(clip, min=0.0, max=1.0)
+        clip = interpolate_anime_2x(clip, meta_clip)
+        clip = core.resize.Bicubic(clip, format=vs.YUV420P10, matrix_s="709")
+    else:
+        clip = core.resize.Lanczos(
+            clip,
+            width=TARGET_WIDTH,
+            height=TARGET_HEIGHT,
+            format=vs.YUV420P10,
+            matrix_s="709",
+        )
+
+    props_out = dict(_SARNum=1, _SARDen=1, _FieldBased=0)
+    if clip.fps_num > 0 and clip.fps_den > 0:
+        props_out["_DurationNum"] = clip.fps_den
+        props_out["_DurationDen"] = clip.fps_num
+    return core.std.SetFrameProps(clip, **props_out)
+
+
+if __name__ in ("__main__", "__vapoursynth__") or "input_file" in globals():
+    output_clip = process_clip(load_source(VIDEO_INPUT), use_rife=USE_RIFE > 0)
+    output_clip.set_output()
