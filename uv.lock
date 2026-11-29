@@ -1,0 +1,343 @@
+version = 1
+revision = 5
+requires-python = ">=3.14"
+
+[[package]]
+name = "attrs"
+version = "26.1.0"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985/attrs-26.1.0.tar.gz", hash = "sha256:d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32", size = 952055, upload-time = "2026-03-19T14:22:25.026Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl", hash = "sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309", size = 67548, upload-time = "2026-03-19T14:22:23.645Z" },
+]
+
+[[package]]
+name = "build"
+version = "1.6.1"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+dependencies = [
+    { name = "colorama", marker = "os_name == 'nt'" },
+    { name = "packaging" },
+    { name = "pyproject-hooks" },
+]
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/bd/67/4898a44ea4f3f8e213b0954ec0aa0a16971d62a6212d6ea3931e97115b99/build-1.6.1.tar.gz", hash = "sha256:51cc11666391ab6f092070437ac747002ff46f3e4113a3622177ee6b488bfc53", size = 113427, upload-time = "2026-09-10T07:56:00.417Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/ad/9b/9fb3585dabcd73a1b2a6267f63f62649347c9e6d072c9fde365b105abb2c/build-1.6.1-py3-none-any.whl", hash = "sha256:ecd351a4be9d35a9eaaba244a7687143c9c7d4aea6ac964e7e7ddab20cbcf4e7", size = 31179, upload-time = "2026-09-10T07:55:59.148Z" },
+]
+
+[[package]]
+name = "colorama"
+version = "0.4.6"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/d8/53/6f443c9a4a8358a93a6792e2acffb9d9d5cb0a5cfd8802644b7b1c9a02e4/colorama-0.4.6.tar.gz", hash = "sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44", size = 27697, upload-time = "2022-10-25T02:36:22.414Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl", hash = "sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6", size = 25335, upload-time = "2022-10-25T02:36:20.889Z" },
+]
+
+[[package]]
+name = "cyclopts"
+version = "5.5.3"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+dependencies = [
+    { name = "attrs" },
+    { name = "docstring-parser" },
+    { name = "rich" },
+    { name = "rich-rst" },
+]
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/ca/08/3cac2b682eb7cf561fe886d8322b3b65025193ed8753877ad3d9616aca45/cyclopts-5.5.3.tar.gz", hash = "sha256:784ddcc8847f69f96e6ff1b4222c8939ba8f47cea516b8eafb8f56c4a4fa5900", size = 258991, upload-time = "2026-11-24T18:13:27.769Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/e7/39/3ba06143fa391d355ec7d40bb49c7381f5f9cf54e861a88a0423c91a0e4c/cyclopts-5.5.3-py3-none-any.whl", hash = "sha256:61c5713c34fe161430bae6ced2de0ed29b60d0893ac0d9c3490a77aa8899068d", size = 301925, upload-time = "2026-11-24T18:13:26.508Z" },
+]
+
+[[package]]
+name = "docstring-parser"
+version = "0.18.0"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/e0/4d/f332313098c1de1b2d2ff91cf2674415cc7cddab2ca1b01ae29774bd5fdf/docstring_parser-0.18.0.tar.gz", hash = "sha256:292510982205c12b1248696f44959db3cdd1740237a968ea1e2e7a900eeb2015", size = 29341, upload-time = "2026-04-14T04:09:19.867Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/a7/5f/ed01f9a3cdffbd5a008556fc7b2a08ddb1cc6ace7effa7340604b1d16699/docstring_parser-0.18.0-py3-none-any.whl", hash = "sha256:b3fcbed555c47d8479be0796ef7e19c2670d428d72e96da63f3a40122860374b", size = 22484, upload-time = "2026-04-14T04:09:18.638Z" },
+]
+
+[[package]]
+name = "markdown-it-py"
+version = "4.3.0"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+dependencies = [
+    { name = "mdurl" },
+]
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/16/fc/cee2c45553c9a9bf77d8b0c391560c556d7ed756b1f0bb35eb5d48db09ea/markdown_it_py-4.3.0.tar.gz", hash = "sha256:91a58fa5b72c71a40cf7177250fd767480d7a2bb3ac426ccfb76fb90305fdaaa", size = 242701, upload-time = "2026-11-10T16:18:30.467Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/c9/31/5f0ac2f1a1c67423c995c731a11cd4ad05d081a2be969d74f868bdb9cc70/markdown_it_py-4.3.0-py3-none-any.whl", hash = "sha256:7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa", size = 96951, upload-time = "2026-11-10T16:18:28.975Z" },
+]
+
+[[package]]
+name = "mdurl"
+version = "0.1.2"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/d6/54/cfe61301667036ec958cb99bd3efefba235e65cdeb9c84d24a8293ba1d90/mdurl-0.1.2.tar.gz", hash = "sha256:bb413d29f5eea38f31dd4754dd7377d4465116fb207585f97bf925588687c1ba", size = 8729, upload-time = "2022-08-14T12:40:10.846Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl", hash = "sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8", size = 9979, upload-time = "2022-08-14T12:40:09.779Z" },
+]
+
+[[package]]
+name = "packaging"
+version = "26.4"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/c3/75/ffb1dc0ed12352139fb4ca0e3fde4325a23e3d0f3f40efe89717bc4f557b/packaging-26.4.tar.gz", hash = "sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a", size = 355877, upload-time = "2026-11-23T21:44:11.152Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl", hash = "sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2", size = 140049, upload-time = "2026-11-23T21:44:09.531Z" },
+]
+
+[[package]]
+name = "pygments"
+version = "2.21.0"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz", hash = "sha256:610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c", size = 5005329, upload-time = "2026-08-17T08:02:48.824Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl", hash = "sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9", size = 1250147, upload-time = "2026-08-17T08:02:44.912Z" },
+]
+
+[[package]]
+name = "pyproject-hooks"
+version = "1.3.3"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/6d/5d/f2ddeef4a855a102aaae5e97826a0260007522ab504421b75addfdb1517c/pyproject_hooks-1.3.3.tar.gz", hash = "sha256:defda19b854fa0d3bd4f76ea4ddcba8abd7dcfcdd585a6690ade050744fc5f43", size = 21013, upload-time = "2026-09-16T08:58:03.999Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/85/11/044d1ae1b4ec0d7af88ee5bc91e081be1022533032b906a7bdabdbb60977/pyproject_hooks-1.3.3-py3-none-any.whl", hash = "sha256:5fc53fdac9f7bd63fbcdc868fb5f90b4784d78a53a3d3388cd738b807441a20b", size = 10724, upload-time = "2026-09-16T08:58:02.96Z" },
+]
+
+[[package]]
+name = "rich"
+version = "15.0.0"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+dependencies = [
+    { name = "markdown-it-py" },
+    { name = "pygments" },
+]
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/c0/8f/0722ca900cc807c13a6a0c696dacf35430f72e0ec571c4275d2371fca3e9/rich-15.0.0.tar.gz", hash = "sha256:edd07a4824c6b40189fb7ac9bc4c52536e9780fbbfbddf6f1e2502c31b068c36", size = 230680, upload-time = "2026-04-12T08:24:00.75Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/82/3b/64d4899d73f91ba49a8c18a8ff3f0ea8f1c1d75481760df8c68ef5235bf5/rich-15.0.0-py3-none-any.whl", hash = "sha256:33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb", size = 310654, upload-time = "2026-04-12T08:24:02.83Z" },
+]
+
+[[package]]
+name = "rich-rst"
+version = "2.2.0"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+dependencies = [
+    { name = "pygments" },
+    { name = "rich" },
+]
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/cf/0e/faf7c7e36630561e3e9611730c47510cd972dd5fde8f95941ff78f76accd/rich_rst-2.2.0.tar.gz", hash = "sha256:b1e6a67f8f694a6f36035624bf73e2b1a0a4be13edaf3ba5e654d9758b61073a", size = 326270, upload-time = "2026-09-27T19:12:42.163Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/d1/4e/716b42bf066e180c1235783b46f095a5d871d05dca7006d2295aac29c491/rich_rst-2.2.0-py3-none-any.whl", hash = "sha256:1ea1c43813dc4a8d86475fce27ffb74e0ada3d4656c9f8130ba2a59868055fe9", size = 279274, upload-time = "2026-09-27T19:12:40.548Z" },
+]
+
+[[package]]
+name = "tqdm"
+version = "4.70.1"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+dependencies = [
+    { name = "colorama", marker = "sys_platform == 'win32'" },
+]
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/0d/ea/b2a5bd54b28a324dae8211928b2d730b6547500342c7e6c6dea08bd0a485/tqdm-4.70.1.tar.gz", hash = "sha256:cefd0eca11b2a37a3aee776544d4f4ae913f02688135b5556b8788dfa474afc4", size = 171846, upload-time = "2026-09-11T07:25:16.601Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/a7/03/921a3d3c75785aca9ebfbfcabfbc3a1be12e2ab5265deb026d55a5a3f83e/tqdm-4.70.1-py3-none-any.whl", hash = "sha256:c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73", size = 80199, upload-time = "2026-09-11T07:25:14.599Z" },
+]
+
+[[package]]
+name = "typing-extensions"
+version = "4.16.0"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz", hash = "sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5", size = 113555, upload-time = "2026-07-02T08:40:05.92Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl", hash = "sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8", size = 45571, upload-time = "2026-07-02T08:40:04.659Z" },
+]
+
+[[package]]
+name = "uv-build"
+version = "0.13.10"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/11/a6/4912aca84a5d778d2c5e24d5416ffab0d7ab51dd6b86b0cd8be7fc417de4/uv_build-0.13.10.tar.gz", hash = "sha256:29f3b0e3a636310a1e8d5eff66868f3b809f2756c533010cad3907754120d371", size = 475844, upload-time = "2026-11-24T21:00:56.323Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/aa/51/7a4698139ddcf09d99a7a168d1c1ec18d64c206766cd7457505e9db1ab4c/uv_build-0.13.10-py3-none-linux_armv6l.whl", hash = "sha256:7dcf5d2ef42aa55e4796354eb9a13f75f96add2e416376cc407bef1aad12b6d8", size = 1274781, upload-time = "2026-11-24T21:00:32.585Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/ce/6f/8fe25ba9d2e0025ff6d536b534ccc7df1a0c427b01f82a76691921b7466d/uv_build-0.13.10-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:29edbb0e4cee6ad18c0c72a632875a81c84021f24767b14cca75597c39f096e3", size = 1214254, upload-time = "2026-11-24T21:00:34.4Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/d5/d2/bf000954b32c156ebf5c55042a0afa4b0d9226cd645e8a82b40db589d4be/uv_build-0.13.10-py3-none-macosx_11_0_arm64.whl", hash = "sha256:77803a6d8b018b72fee40637edb12abefbbcd11a3b5906240a1f64a85937d36c", size = 1119580, upload-time = "2026-11-24T21:00:35.598Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/32/3c/6f99d817d4a8e43311ce4d27df25dccb796ae00e0c4271ad45f938e3823a/uv_build-0.13.10-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.musllinux_1_1_aarch64.whl", hash = "sha256:fefa258ea56f462226161a03a3e83dd818c76b497d9e65a65978a128865f25c5", size = 1354997, upload-time = "2026-11-24T21:00:37.163Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/b0/10/e1c5f2713ce9e8612abc9312c22be6b8ded51126d804e29019bb5e4c2abb/uv_build-0.13.10-py3-none-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:bb2158ea284b090c4ebae3566171e6a092e425c65e9a55a793b0efc452c883dc", size = 1247256, upload-time = "2026-11-24T21:00:38.384Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/42/49/b697101a44f2a56c006eb352e2b8f11efde0f116cc9312f5d861d0d7cf5f/uv_build-0.13.10-py3-none-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:76a29953d4e462371175d738f578dc2fcdac480c3da3c0bf24f7db737bc63648", size = 1399047, upload-time = "2026-11-24T21:00:39.713Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/12/c2/cb875d121400d40aff37348f852cca6fcde8c567910a6b27bab83cd85729/uv_build-0.13.10-py3-none-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:4b932091c7b2e04fdea646ca634c2dd620b8d82688868827199a02e69cbc66fc", size = 1429338, upload-time = "2026-11-24T21:00:41.121Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/4a/af/9c92ed13bdf158518f64daadef4df3908939db4d836af1bf1f8eadfc177b/uv_build-0.13.10-py3-none-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:628a87ba63dec11169b37aeee2d456d465449c98dff5637e83e52b7623340585", size = 1343151, upload-time = "2026-11-24T21:00:42.296Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/66/8c/11a5de9b9be1eca3b99004bfb89a5584816ffa596d399bf6fa0dc3ac6cd5/uv_build-0.13.10-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:cb1d63c6b2320ff01f25132f2d8f853c477a16253fee376518ef930873d94986", size = 1344313, upload-time = "2026-11-24T21:00:43.682Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/49/e6/006e3582d43f7ce855406180e64c6b41c9c9927e2928d665033ce05ce82f/uv_build-0.13.10-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:e0eac87463cb5de0f637fc4bcf839dd1d8b88825640f4a6132d82cb21ed93b82", size = 1351901, upload-time = "2026-11-24T21:00:44.858Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/11/73/8708871f4c189db629edb9c60632e56371e3aec428d8ecb61a750b6a15e8/uv_build-0.13.10-py3-none-manylinux_2_31_riscv64.whl", hash = "sha256:0c5266531d9a25710e9d4155ca8d6f76072eb52544ef0c5a7cdba3dff439ccd4", size = 1300820, upload-time = "2026-11-24T21:00:46.216Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/65/54/5c6710e6974959f42eccf90a36d118cc207a2862e71c2cb1763b7d058856/uv_build-0.13.10-py3-none-musllinux_1_1_armv7l.whl", hash = "sha256:9b0bc68bdcc8b0faa931b494ef80e4beba7cf7257962ae690ead8a0ba43d9494", size = 1253821, upload-time = "2026-11-24T21:00:47.361Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/4f/69/b07f1344a3f44c23513524a4d6e9bfa3f07a90246e20afdd3c8d285270c7/uv_build-0.13.10-py3-none-musllinux_1_1_i686.whl", hash = "sha256:ca9407f892667d8c6cb64dc04dcd2aacd5aece60ffea06a874dbd3c33210c622", size = 1355509, upload-time = "2026-11-24T21:00:48.546Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/00/a2/bc58227551475372b2a028cadccafd3b9c7048fcee3c593cc5a10a7c5d5c/uv_build-0.13.10-py3-none-musllinux_1_1_riscv64.whl", hash = "sha256:1c21c87d5ad457360c6d848e8f6970562c7526b376390ef496291ae592261034", size = 1329100, upload-time = "2026-11-24T21:00:50.133Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/01/f5/21725ea797796acbaa46898fe55cfdfca23c79c4e78ea45446cd7c9a71ac/uv_build-0.13.10-py3-none-musllinux_1_1_x86_64.whl", hash = "sha256:161302dc3028a6df1a8aeaa9cb2ba48dcb32af92aff89eff41772e1c8cfb4eb0", size = 1421885, upload-time = "2026-11-24T21:00:51.295Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/96/62/37e34834117b103825f51e46bdedb02fd16bb3fe26369b29b282dd2e576f/uv_build-0.13.10-py3-none-win32.whl", hash = "sha256:70853b95ef79f54cba0b67303360fecc0b3339b0a40e0b688cfc325efe402b75", size = 1145422, upload-time = "2026-11-24T21:00:52.532Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/38/ee/168a566d9c7d92b9d54b0f129a9f80bf77b6dd8ed07add2641a138152975/uv_build-0.13.10-py3-none-win_amd64.whl", hash = "sha256:0c2d18f16acdcf218368e2f72c3b5200dfe8b494df860011bce042eaffa51898", size = 1198681, upload-time = "2026-11-24T21:00:54.024Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/81/31/dd6a9ffc330ef1056d246f621c4aaa51e2802493fa4ecf1e7aa686ef9f1d/uv_build-0.13.10-py3-none-win_arm64.whl", hash = "sha256:97f22178bca0d125e4c607f002bbd0cf5ef167392f3a2c88fb66697576735789", size = 1128889, upload-time = "2026-11-24T21:00:55.199Z" },
+]
+
+[[package]]
+name = "vapoursynth"
+version = "82"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/25/2e/1a5cb192ce26077c5afe9056a11b3a2d936c4e413b4fec5eee74d45bdb01/vapoursynth-82.tar.gz", hash = "sha256:1128316620890ba8e5b69c924a665f98001b2ba4230dadead0f296446ea71843", size = 1140956, upload-time = "2026-11-01T20:09:38.466Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/04/d7/c87d07e85746747a7ce4669b0d491b9dfea9a9c4f7295f43a4f2c5a5003f/vapoursynth-82-cp312-abi3-macosx_13_0_arm64.whl", hash = "sha256:e6f0854e7de85b42426cb0889066c712455b6f1afde8d7328addfb2320bc3e80", size = 2449211, upload-time = "2026-11-01T20:09:08.606Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/cb/e3/c674421e024e94b8db15aedd22ca66de3370a678829a824ec728c6667774/vapoursynth-82-cp312-abi3-macosx_13_0_x86_64.whl", hash = "sha256:ef4429979f76bb136d61f815055a33e33335ff450d99138cdfbbd38fb76e4823", size = 5921166, upload-time = "2026-11-01T20:09:10.987Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/da/12/4af5770814c756d9ade013bd01dbb0adfd90eb85bc2d53dc23a8e623c7f2/vapoursynth-82-cp312-abi3-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d75f13527367e087265dceb0b069fa483b2ce0d8636774bc346904a581734836", size = 3188729, upload-time = "2026-11-01T20:09:12.736Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/3c/30/55b464fe29960af3e8e8254eb236f5e3164c28a6ce66f9706f5d5567ddd4/vapoursynth-82-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9bd85641d3655c06ff90c73042204fbcf6db7bd26f8ae9d60a7ee17acf534f2e", size = 6380348, upload-time = "2026-11-01T20:09:14.533Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/6e/a6/eb5a21ef47c5b820da093922a4245ca3cb1e7610c012c883c58db138fce9/vapoursynth-82-cp312-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:a6031140b6e3248fa4a08a1666d257e1720b8a0bb8b08b27c7ad58cc32a98c3c", size = 4004567, upload-time = "2026-11-01T20:09:16.754Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/a2/1e/7bc8a24fa594418f844d453d5be197572d49c1956ad56ebf8e4859cc42f5/vapoursynth-82-cp312-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:907e5dafb5c472906e289dfb589a86b2526cca5eea9999c0fa4b5968c3436f04", size = 7225691, upload-time = "2026-11-01T20:09:18.577Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/09/d7/f67e68a7bf35dc24bdff34b30d14baee5b726790c0bed8cba449790dbc33/vapoursynth-82-cp312-abi3-win_amd64.whl", hash = "sha256:dbde9930d4e85de4eb220e05a0314edb7469b9016c5c58a279844b90da4a32b1", size = 23728996, upload-time = "2026-11-01T20:09:21.036Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/97/fb/0c606fee0607cd0b30c080be90a4ed9e50add45c06f2476b4718644a3b99/vapoursynth-82-cp315-cp315t-macosx_13_0_arm64.whl", hash = "sha256:81fb394e455b9eac7d7e008126b1cb189f13a6b87696fd238ddfdc71b7feda26", size = 2551703, upload-time = "2026-11-01T20:09:23.786Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/be/4d/b514ef0b18ee3e64d7462c4c192a9b624a59dc8bcf541189bf5790ef5a08/vapoursynth-82-cp315-cp315t-macosx_13_0_x86_64.whl", hash = "sha256:b1e16e2451a7b58ad1a701aefbea8c328350f77efd9fe25248d1deec021afd70", size = 6032745, upload-time = "2026-11-01T20:09:25.524Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/e1/ed/2c56c3eec55e9dbba77b47a9758a0d5fb5824aceba4c016d8568609cbd06/vapoursynth-82-cp315-cp315t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:af169efa09075d4e09330237755b6abe03a60e886b84b663205b9403579abf4e", size = 3257912, upload-time = "2026-11-01T20:09:27.374Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/a7/5f/9216b4d33045ab18b21244b1ec3b0d1c5d8ad2a167bde36ed20dd381be09/vapoursynth-82-cp315-cp315t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:1b1f8c234664cf1e05c346c0a5a40eaa73887c9606d70fdcd55d36e3d5787796", size = 6439142, upload-time = "2026-11-01T20:09:29.447Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/b5/56/0b599652ec812044e274a10987b35bf2518cfe1946377bc01d704f800bed/vapoursynth-82-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:7b38370137e6783e7e44a2f6316c043b47462483c985405363970ccb02996eba", size = 4074562, upload-time = "2026-11-01T20:09:31.444Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/40/74/d3ddf683f18b6dd214c7c619fd9c83705d97f4066275729d0297ccefc3ef/vapoursynth-82-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:663b7cc7477d82a88d7a2996d0cd0d96af153e9219d248f0e9b38ff8f76898e3", size = 7284805, upload-time = "2026-11-01T20:09:33.535Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/84/e8/7e5b832c7c6d3cb980e6496bb0ffde0473987258b9034a7282e528822ca9/vapoursynth-82-cp315-cp315t-win_amd64.whl", hash = "sha256:30d969db03beb1a657d70c7b94c70c45aff149fe3ae1ebdf1990a1c0604831bf", size = 25378264, upload-time = "2026-11-01T20:09:36.128Z" },
+]
+
+[[package]]
+name = "vapoursynth-ffms2"
+version = "5.4.0"
+source = { registry = "https://jaded-encoding-thaumaturgy.github.io/vs-wheels/simple" }
+dependencies = [
+    { name = "vapoursynth" },
+]
+sdist = { url = "https://github.com/Jaded-Encoding-Thaumaturgy/vs-wheels/releases/download/vapoursynth-ffms2-v5.4.0/vapoursynth_ffms2-5.4.0.tar.gz", hash = "sha256:5b5cf45c95b6ceaf2eb40d6b09030d391fa3f5aea869e799ffe865ec66fdee4c" }
+wheels = [
+    { url = "https://github.com/Jaded-Encoding-Thaumaturgy/vs-wheels/releases/download/vapoursynth-ffms2-v5.4.0/vapoursynth_ffms2-5.4.0-py3-none-macosx_13_0_arm64.whl", hash = "sha256:e1add670cb89f542e0fafb456bf6f96e05d46c46c8a7ce6b64e171e38239dfb4" },
+    { url = "https://github.com/Jaded-Encoding-Thaumaturgy/vs-wheels/releases/download/vapoursynth-ffms2-v5.4.0/vapoursynth_ffms2-5.4.0-py3-none-macosx_13_0_x86_64.whl", hash = "sha256:15715eddb575e85c3250868b24c1e1b91495bf0cdc1f8ba168cdbe70bb9ed263" },
+    { url = "https://github.com/Jaded-Encoding-Thaumaturgy/vs-wheels/releases/download/vapoursynth-ffms2-v5.4.0/vapoursynth_ffms2-5.4.0-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:4e076410e919adab54f972a021ddcd73f5827e37bf6fc76eb227df0b86bfbd6d" },
+    { url = "https://github.com/Jaded-Encoding-Thaumaturgy/vs-wheels/releases/download/vapoursynth-ffms2-v5.4.0/vapoursynth_ffms2-5.4.0-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:3fba3b689ef5eaf5e6bc0664e0407921f10d872d8ea3afcb82f3bab316ee4b4b" },
+    { url = "https://github.com/Jaded-Encoding-Thaumaturgy/vs-wheels/releases/download/vapoursynth-ffms2-v5.4.0/vapoursynth_ffms2-5.4.0-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:23c23feedd4c6515e7226a9e4b8b984dc2992b2b54ee6bbb9536537fa2466308" },
+    { url = "https://github.com/Jaded-Encoding-Thaumaturgy/vs-wheels/releases/download/vapoursynth-ffms2-v5.4.0/vapoursynth_ffms2-5.4.0-py3-none-win_amd64.whl", hash = "sha256:21783fbd52042949ab107314579dbac08054ae869c7af7697d3071b46d55b3a4" },
+]
+
+[[package]]
+name = "vapoursynth-lsmas"
+version = "1310.0.0.0"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+dependencies = [
+    { name = "vapoursynth" },
+]
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/bd/cb/780219eb9597b3d063a862bc004ba4b324d060076210605bc8c50859cbc2/vapoursynth_lsmas-1310.0.0.0.tar.gz", hash = "sha256:d529128e2d13763cbb56c21f0fd534191380530de6042907cbdae366b23ba2e5", size = 19063403, upload-time = "2026-08-23T22:55:34.128Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/0a/3e/9ffe270c6c48d4c108a613931519edfc8ffecf39f50db9c0d57357654e64/vapoursynth_lsmas-1310.0.0.0-py3-none-macosx_15_0_arm64.whl", hash = "sha256:f711be5aff8dd8a217026293d7568ed1bcafc293d9078f95b9432d1e26fe7d9f", size = 8861984, upload-time = "2026-08-23T22:55:15.188Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/04/93/928efcced402422421190a0f826fbdf0ed6478c716abfe962c2d1f50e5ad/vapoursynth_lsmas-1310.0.0.0-py3-none-macosx_15_0_x86_64.whl", hash = "sha256:a8488f7607cb01815427180ebe9bf2de73a5ede2893b005b5653403178eefd65", size = 9806224, upload-time = "2026-08-23T22:55:17.917Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/49/ee/a5823f5430af3344873582ffd4752273d5f4a6084fa08936eb7c6c79ab4c/vapoursynth_lsmas-1310.0.0.0-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:2c2cd1d22b8000554e889cda1abc881c9e4dd9cb10717413a837c870d2c965be", size = 10741335, upload-time = "2026-08-23T22:55:20.442Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/ec/de/40a4c15d0ddb4014edb3fd92f1358cf9e2c2b14eb272b04912aaa802e58f/vapoursynth_lsmas-1310.0.0.0-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:d181656d09e47ec8b9155acdcb6b3f938ea95814e4d59057cbec6acda86d4b3a", size = 11544277, upload-time = "2026-08-23T22:55:23.101Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/58/b3/ade0bd7d15e90d86822d90ae293ed7b5ae2411284a9610d0cef3476aa49e/vapoursynth_lsmas-1310.0.0.0-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:73649cbe7205633c7d55be68462e7f48fbf74754a4a45b692e63b37060be9281", size = 10845461, upload-time = "2026-08-23T22:55:25.812Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/74/ca/c613b3f451bf7922062257625475d19fbef84a0c0f2367a0d55f6e77cec5/vapoursynth_lsmas-1310.0.0.0-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:263024914ee2851bca7a7d87236df0e89247b3816cef9acf1101e26075e4b250", size = 12667906, upload-time = "2026-08-23T22:55:28.545Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/a2/4f/f5804dbeb6563486e1d72ce3e72cb9ae2c7201c6660112447f2e1c6f85ec/vapoursynth_lsmas-1310.0.0.0-py3-none-win_amd64.whl", hash = "sha256:8197e2c901ff7b9ac651a66819986bfd993767a0b656a8d11c8f5b53829d2f6b", size = 11530241, upload-time = "2026-08-23T22:55:31.069Z" },
+]
+
+[[package]]
+name = "vapoursynth-mlrt-ncnn"
+version = "17.1.1"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+dependencies = [
+    { name = "vapoursynth" },
+]
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/b8/75/cad0d85049dcb7001cbb3bcddeac60c10cb45e30641f21d2d3081bda2934/vapoursynth_mlrt_ncnn-17.1.1.tar.gz", hash = "sha256:b23b7cdeb3249fce41e419b9a5ee4e0ab236d011c0445411fc7f8ce57cccf7e6", size = 102654, upload-time = "2026-11-18T15:58:04.236Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/4f/e3/570e1237b2c378f424c758851a2c01aca11b46b2ab445d70fa1540086778/vapoursynth_mlrt_ncnn-17.1.1-py3-none-macosx_15_0_arm64.whl", hash = "sha256:7127f4c155e03075c4e6567ee9d4ddef97f1ddacad9d63ceb1dcd1272d6af016", size = 5055349, upload-time = "2026-11-18T15:57:57.165Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/0b/6b/0179b60a114bbde76d4ce28b4ba3b54e03a664c8dd6e92b88a6ecb8534c3/vapoursynth_mlrt_ncnn-17.1.1-py3-none-manylinux_2_35_x86_64.whl", hash = "sha256:471c5a79c3e0a0cb2ef9e3a86275a3182dad620105f9daa6b3b7fe211b21975d", size = 11742406, upload-time = "2026-11-18T15:57:58.846Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/12/77/dc46978a754f3b6a949bb248ab3fd328457b92f24794cb54c8a7fe9e89d8/vapoursynth_mlrt_ncnn-17.1.1-py3-none-manylinux_2_39_aarch64.whl", hash = "sha256:008997d0acfd22f649037f0cd682e0cd402219fa1067a7735003ed9b24dd1f64", size = 6623021, upload-time = "2026-11-18T15:58:00.924Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/64/cf/5c98d91c7d42bb1f6b69378de2d6768c7f33c63d3876b00ecce4b3d72aec/vapoursynth_mlrt_ncnn-17.1.1-py3-none-win_amd64.whl", hash = "sha256:50fdfb65789114ac6d84b2b5d986200d3b6542626e53f3a5666f50e3f71a226a", size = 7782688, upload-time = "2026-11-18T15:58:02.79Z" },
+]
+
+[[package]]
+name = "vapoursynth-mlrt-ort"
+version = "17.1.1"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+dependencies = [
+    { name = "vapoursynth" },
+]
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/b9/fc/c09d96c7fad7d5da956b465257c490763877132162eb687dd90808102425/vapoursynth_mlrt_ort-17.1.1.tar.gz", hash = "sha256:285ccfef2008aa1ef0567d734514e7cb9864a7ac9990188e181afda7d30a5adb", size = 104793, upload-time = "2026-10-19T03:44:57.62Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/08/51/57ddf61f669649f7d469600d72e1e39fbd10acbab61b86bf93f30fc44b8b/vapoursynth_mlrt_ort-17.1.1-py3-none-macosx_15_0_arm64.whl", hash = "sha256:a5578d41377a61e1ebf51fb8a5ae639d243bf678ef0ee83bbb1fd749a8d67dcb", size = 9210339, upload-time = "2026-10-19T03:44:45.924Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/6b/87/a1ef669ed2d92fe1a469b5bdc7a32c90621d88e9d4ba0942d8ab81a0d257/vapoursynth_mlrt_ort-17.1.1-py3-none-macosx_15_0_x86_64.whl", hash = "sha256:a82f291dc74aad96c20b2b2e03ce810a3d9dcc6b7633c40db5e92b53672da0df", size = 11177494, upload-time = "2026-10-19T03:44:48.609Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/eb/10/b1a68ad2ceb823c869e045996b79971ab4b66baf838d1bf2960a6826f207/vapoursynth_mlrt_ort-17.1.1-py3-none-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:8a43b3f8916ab28bfdd685621178611a79f07b88de5043af93ab6425a1530032", size = 9216169, upload-time = "2026-10-19T03:44:50.819Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/9c/af/a2042590555b909e113d2ab33aac0fcc8807bf33dea59af7a60e38bb0c56/vapoursynth_mlrt_ort-17.1.1-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:aef95223442dc5e2c73420c551935924886595dd6fff36d075c9e6ffc8956a68", size = 10661730, upload-time = "2026-10-19T03:44:53.206Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/3d/4c/c5f7d21cc21d752ddc1c4a24cca1d36347fd7a6cd9ccbd2dcd155dac6580/vapoursynth_mlrt_ort-17.1.1-py3-none-win_amd64.whl", hash = "sha256:421c09f03f5dc31242a6653b945397c942edcb4da6a936d99d15080e02925606", size = 16237253, upload-time = "2026-10-19T03:44:55.314Z" },
+]
+
+[[package]]
+name = "vapoursynth-vivtc"
+version = "2.0"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+dependencies = [
+    { name = "vapoursynth" },
+]
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/61/d2/8e3a2324153e765f0764f0145a36f371c2e04140b8c3cb6831662963646c/vapoursynth_vivtc-2.0.tar.gz", hash = "sha256:1ece4d86be43d764902fc8030511139b9cd39a33e54a50ed5bf76dfd9227dd32", size = 35448, upload-time = "2026-04-08T19:02:48.266Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/42/39/c7474f1178968ea4ce70b2acafbbc169b7a279032b2027a7f1ee0c4be145/vapoursynth_vivtc-2.0-py3-none-macosx_10_15_x86_64.whl", hash = "sha256:9808ec9befb22f10f8fe79615794a27d3a45317bd46727064c45bde665d734a1", size = 32559, upload-time = "2026-04-08T19:02:39.921Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/c4/00/2838f7559623cea4cc70d6a52f2c352a4e43f0ea84bc0b4efd1ca2352c96/vapoursynth_vivtc-2.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:3636e2256f00b930d51e7edfcda926ba978e733d06b7b7da66ecf6a728a4d308", size = 33759, upload-time = "2026-04-08T19:02:41.407Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/f7/cb/9eff1274836b1f808aa644624bc76107af984895133bd83077a815871554/vapoursynth_vivtc-2.0-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:6ec86839f279ba65f444e07a7cae4ec7dd3ac7fa0c12dd6111a221b9fcbd7838", size = 37733, upload-time = "2026-04-08T19:02:42.551Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/f9/60/2820cb976b65a41ced9b47189242996b855442ddbbbc046a4f936a9e6ffe/vapoursynth_vivtc-2.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:ec5472da5a83253520cfa8f50975ddd3c6e368f2ded43e6e056acb48a10c3ce5", size = 37585, upload-time = "2026-04-08T19:02:43.828Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/11/f5/9c1ac06d295ed7c8d44090175e2e8131f2ac007f66621ac34660853b1531/vapoursynth_vivtc-2.0-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:bfe56d1650de5b9037356fb315ab03e31420ffd787007ffbd621b52ca4a458e2", size = 37589, upload-time = "2026-04-08T19:02:44.934Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/88/47/7c2fda2dc4ef040e6129ec7aed00c0bf1268516517050bf865298d28f02c/vapoursynth_vivtc-2.0-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:fada79621bb09b92b047f155e56e7f2a5461d7075cd2ddf4c5c17fb3a418d14e", size = 37943, upload-time = "2026-04-08T19:02:45.947Z" },
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/dd/87/eb23822a82a81535583b3daa7349f284792697338b387403f431754675ae/vapoursynth_vivtc-2.0-py3-none-win_amd64.whl", hash = "sha256:554355240ac9ceb15711b387010ec5d025877beca2d9a8e85a3f392e42a96919", size = 68349, upload-time = "2026-04-08T19:02:47.174Z" },
+]
+
+[[package]]
+name = "video-upscale-interpolation"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "vapoursynth" },
+    { name = "vapoursynth-ffms2" },
+    { name = "vapoursynth-lsmas" },
+    { name = "vapoursynth-mlrt-ncnn" },
+    { name = "vapoursynth-mlrt-ort" },
+    { name = "vapoursynth-vivtc" },
+    { name = "vsrepo" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "vapoursynth", specifier = ">=82" },
+    { name = "vapoursynth-ffms2", specifier = ">=5.4.0" },
+    { name = "vapoursynth-lsmas", specifier = ">=1310.0.0.0" },
+    { name = "vapoursynth-mlrt-ncnn", specifier = ">=17.1.1" },
+    { name = "vapoursynth-mlrt-ort", specifier = ">=17.1.1" },
+    { name = "vapoursynth-vivtc", specifier = ">=2.0" },
+    { name = "vsrepo", specifier = ">=2.0.0" },
+]
+
+[[package]]
+name = "vsrepo"
+version = "2.0.0"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+dependencies = [
+    { name = "tqdm" },
+    { name = "vapoursynth" },
+    { name = "vsstubs" },
+]
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/b9/ff/13cffaef693d4997858d52df2e6636bc275f0c68d364866a3bda3e211aa9/vsrepo-2.0.0.tar.gz", hash = "sha256:887196fb996e6df848c513b186817c466442b4091b876b5658bbd64bccc60499", size = 278957, upload-time = "2026-04-06T14:34:15.867Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/fe/41/a1e49f302f9c84931c074b5b3d15aff3e73abbb885320b7b96b72920bb40/vsrepo-2.0.0-py3-none-any.whl", hash = "sha256:55c4abb83668359ac4e1e4b8d97fbbe301864bf08e2f5d5e03ff9049d89a8bfc", size = 11458, upload-time = "2026-04-06T14:34:13.871Z" },
+]
+
+[[package]]
+name = "vsstubs"
+version = "3.0.1"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+dependencies = [
+    { name = "build" },
+    { name = "cyclopts" },
+    { name = "packaging" },
+    { name = "rich" },
+    { name = "typing-extensions" },
+    { name = "uv-build" },
+    { name = "vapoursynth" },
+]
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/9d/e6/8b2a2d653b6b4b4736a234d9d692ed5a54a0319caa5a017330bc54146022/vsstubs-3.0.1.tar.gz", hash = "sha256:8b58707d0db28d4e0e8f2611cefcc184160bd3a7b590c882db864c9f93975927", size = 36424, upload-time = "2026-09-25T20:12:44.162Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/84/dc/d72eae98e521b6d80d298c6d72ebcf9e81c9e06e0f71dcefca4246d3b236/vsstubs-3.0.1-py3-none-any.whl", hash = "sha256:d39ea28957c65cf0328680b8a6b136a6f3b59c50c835876a69d18267c500b8d1", size = 31289, upload-time = "2026-09-25T20:12:42.859Z" },
+]

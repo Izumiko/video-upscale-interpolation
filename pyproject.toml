@@ -1,0 +1,26 @@
+[project]
+name = "video-upscale-interpolation"
+version = "0.1.0"
+description = "视频放大插帧"
+readme = "README.md"
+authors = [
+    { name = "Izumiko", email = "im@cst.moe" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "vapoursynth>=82",
+    "vapoursynth-ffms2>=5.4.0",
+    "vapoursynth-lsmas>=1310.0.0.0",
+    "vapoursynth-mlrt-ncnn>=17.1.1",
+    "vapoursynth-mlrt-ort>=17.1.1",
+    "vapoursynth-vivtc>=2.0",
+    "vsrepo>=2.0.0",
+]
+
+[[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
+
+[[tool.uv.index]]
+name = "vs-wheels"
+url = "https://jaded-encoding-thaumaturgy.github.io/vs-wheels/simple"
