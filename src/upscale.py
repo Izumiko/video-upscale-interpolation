@@ -57,23 +57,30 @@ def deinterlace(clip: vs.VideoNode) -> vs.VideoNode:
     tff = order == 1
     order_name = "TFF" if tff else "BFF"
 
-    # 对残留拉丝帧（如 24p 动画叠加 60i 滚动字幕）使用 Bob 兜底，正常胶卷帧无损场匹配
+    # 注意：vivtc.VFM 的 clip2 参数会替换全部输出帧！必须通过 FrameEval 仅在 _Combed > 0 时回退 Bob
+    vfm_clip = core.vivtc.VFM(clip, order=order)
     deint_fallback = core.resize.Bob(clip, tff=tff)[::2]
-    matched = core.vivtc.VFM(clip, order=order, clip2=deint_fallback)
+    matched = core.std.FrameEval(
+        vfm_clip,
+        lambda n, f: deint_fallback if f.props.get("_Combed", 0) > 0 else vfm_clip,
+        prop_src=vfm_clip,
+    )
 
     fps = clip.fps_num / clip.fps_den if clip.fps_den else 0.0
     if 28.5 <= fps <= 30.5 and num >= 10:
-        probe = core.vivtc.VDecimate(
-            core.std.Median(to_gray8(matched)), chroma=False, dryrun=True
-        )
         motion_cycles = 0
         telecine_cycles = 0
         for idx in sample_indices:
             base_idx = (idx // 5) * 5
-            if base_idx == 0 or base_idx + 5 > num:
+            if base_idx < 2 or base_idx + 5 > num:
                 continue
+            # 先裁剪 7 帧窗口再做 VFM + VDecimate 探测，避免 VDecimate 从第 0 帧全片顺序扫描
+            win = core.vivtc.VFM(clip[base_idx - 2 : base_idx + 5], order=order)
+            probe = core.vivtc.VDecimate(
+                core.std.Median(to_gray8(win)), chroma=False, dryrun=True
+            )
             diffs = [
-                probe.get_frame(base_idx + k).props["VDecimateMaxBlockDiff"]
+                probe.get_frame(2 + k).props["VDecimateMaxBlockDiff"]
                 for k in range(5)
             ]
             if max(diffs) > DUP_BLOCK_DIFF_LIMIT * 2:
@@ -261,8 +268,8 @@ def process_clip(clip: vs.VideoNode, use_rife: bool) -> vs.VideoNode:
 
     meta_clip = None
     if use_rife:
-        # 在超分前用低分辨率 8-bit 亮度平面完成场景切变与重复帧块差异分析
-        sc_y8 = core.scd.Detect(to_gray8(clip), thresh=25)
+        # 在超分前用低分辨率 8-bit 亮度平面完成场景切变与重复帧块差异分析（thresh=18 兼顾暗场切镜）
+        sc_y8 = core.scd.Detect(to_gray8(clip), thresh=18)
         clip = core.std.CopyFrameProps(
             clip, sc_y8, props=["_SceneChangeNext", "_SceneChangePrev"]
         )
