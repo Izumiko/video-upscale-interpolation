@@ -13,8 +13,8 @@ dependencies = [
     "vapoursynth-lsmas>=1310.0.0.0",
     "vapoursynth-mlrt-ncnn>=17.1.1",
     "vapoursynth-mlrt-ort>=17.1.1",
+    "vapoursynth-scenechange>=0.5.1",
     "vapoursynth-vivtc>=2.0",
-    "vsrepo>=2.0.0",
 ]
 
 [[tool.uv.index]]

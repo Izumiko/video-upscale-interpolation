@@ -1,14 +1,17 @@
 import vapoursynth as vs
 from vapoursynth import core
 import os
+from pathlib import Path
+
+root_dir = Path(__file__).resolve().parents[1]
 
 # === 设置区域 ===
 # 使用 fp16 的 ONNX 模型
-MODEL_PATH_HSR = r"../models/2x_HSR_V3_compact_fp32_op18.onnx"
+MODEL_PATH_HSR = str(root_dir / "models" / "2x_HSR_V3_compact_fp32_op18.onnx")
 # RIFE 模型目录 (需要指向包含 rife 模型的文件夹，或者指定具体版本)
 # 对应 https://github.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan
 # 如果插件已正确安装且模型在默认位置，model_path 可不填或填版本号
-MODEL_PATH_RIFE = r"../models/rife-v4.26_ensembleFalse"
+MODEL_PATH_RIFE = str(root_dir / "models" / "rife-v4.26_ensembleFalse")
 RIFE_MODEL_VER = 72 # 72 = rife-v4.26 (ensemble=False)
 # =================
 
@@ -16,6 +19,15 @@ RIFE_MODEL_VER = 72 # 72 = rife-v4.26 (ensemble=False)
 VIDEO_INPUT = globals().get('input_file', 'input.mp4')
 USE_RIFE = int(globals().get('rife', 0))
 # needs_deint = int(globals().get('deint', 0))
+
+if not hasattr(core, "rife"):
+    core.std.LoadPlugin(
+        str(root_dir / "plugins" / "librife_windows_x86-64.dll")
+    )
+if not hasattr(core, "vmaf"):
+    core.std.LoadPlugin(
+        str(root_dir / "plugins" / "VMAF.dll")
+    )
 
 # 1. 加载视频
 # 优先用 ffms2，没有则尝试 lsmas
@@ -44,7 +56,8 @@ else:
 if USE_RIFE > 0:
     # 必须先进行场景检测，防止转场鬼影
     # sc_threshold 通常 0.1 到 0.15 适合动画
-    clip = core.misc.SCDetect(clip, threshold=0.15)
+    # clip = core.misc.SCDetect(clip, threshold=0.15)
+    clip = core.scd.Detect(clip, thresh=25) # Range is 1 to 254 * 2 ^ (bitdepth - 8)
 
 # 2. 预处理：转换为 32位浮点 RGB (AI 模型需求)
 # AI 放大在 RGB 空间进行，这样效果最好
