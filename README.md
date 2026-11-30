@@ -5,8 +5,8 @@
 ## 安装说明
 
 1. 同步环境：`uv sync`
-2. 下载插件 [VapourSynth-RIFE-ncnn-Vulkan](https://github.com/HomeOfVapourSynthEvolution/VapourSynth-RIFE-ncnn-Vulkan/releases)，将 `librife_windows_x86-64.dll` 放到 `plugins` 目录
-3. 下载 [RIFE 模型](https://github.com/HomeOfVapourSynthEvolution/VapourSynth-RIFE-ncnn-Vulkan/tree/master/models)（默认使用 `rife-v4.26_ensembleFalse`）放到 `models` 目录
+2. 下载插件 [VapourSynth-RIFE-ncnn-Vulkan](https://github.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan/releases)，将 `librife_windows_x86-64.dll` 放到 `plugins` 目录
+3. 下载 [RIFE 模型](https://github.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan/tree/master/models)（默认使用 `rife-v4.26_ensembleFalse`）放到 `models` 目录
 4. 下载 [HSR 模型](https://github.com/KyokuSai/HSR)（默认使用 `2x_HSR_V3_compact_fp16_op18.onnx`）放到 `models` 目录
 
 ## 使用说明
