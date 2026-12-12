@@ -12,9 +12,10 @@ MODEL_PATH_RIFE = str(ROOT_DIR / "models" / "rife-v4.26_ensembleFalse")
 TARGET_WIDTH = 1920
 TARGET_HEIGHT = 1080
 
-# VDecimate 32x32 块最大差异阈值（经 3x3 中值滤波去压缩噪点后的归一化阈值 0.95）
-# 实测：重复帧/静止帧约为 0.2~0.85，微小口型变化 > 1.1，可精准区分重复帧与局部微动
-DUP_BLOCK_DIFF_LIMIT = int(0.95 * 32 * 32 * 255 / 100)
+# VDecimate 32x32 块最大差异阈值（经 3x3 中值 + 二项平滑去压缩噪点后的归一化阈值）
+# 实测：常规重复帧 < 0.85；高反差大运动旁的压缩蚊噪重复帧可达 0.85~1.5（由邻帧运动比值兜底）
+DUP_BLOCK_DIFF_LIMIT = int(0.85 * 32 * 32 * 255 / 100)
+DUP_NOISY_DIFF_LIMIT = int(1.50 * 32 * 32 * 255 / 100)
 
 VIDEO_INPUT = globals().get("input_file", "input.mp4")
 USE_RIFE = int(globals().get("rife", 0))
@@ -30,6 +31,13 @@ def to_gray8(clip: vs.VideoNode) -> vs.VideoNode:
     return core.resize.Point(clip, format=vs.GRAY8)
 
 
+def smooth_gray8(clip: vs.VideoNode) -> vs.VideoNode:
+    y8 = to_gray8(clip) if clip.format.id != vs.GRAY8 else clip
+    return core.std.Convolution(
+        core.std.Median(y8), [1, 2, 1, 2, 4, 2, 1, 2, 1]
+    )
+
+
 def load_source(path: str) -> vs.VideoNode:
     try:
         return core.ffms2.Source(path)
@@ -37,9 +45,47 @@ def load_source(path: str) -> vs.VideoNode:
         return core.lsmas.LWLibavSource(path)
 
 
+def probe_decimate_cadence(
+    clip: vs.VideoNode, sample_indices: list[int], order: int | None
+) -> tuple[int, int, list[int]]:
+    num = clip.num_frames
+    motion_cycles = 0
+    dup_cycles = 0
+    pan_dup_phases: list[int] = []
+
+    for idx in sample_indices:
+        base_idx = (idx // 5) * 5
+        cycles = min(3, (num - base_idx) // 5)
+        if base_idx < 2 or cycles < 1:
+            continue
+        # 先裁剪短窗口再做 VFM + VDecimate 探测，避免 VDecimate 从第 0 帧全片顺序扫描
+        win = clip[base_idx - 2 : base_idx + cycles * 5]
+        if order is not None:
+            win = core.vivtc.VFM(win, order=order)
+        probe = core.vivtc.VDecimate(
+            smooth_gray8(win), chroma=False, dryrun=True
+        )
+        for g in range(cycles):
+            diffs = [
+                probe.get_frame(2 + g * 5 + k).props["VDecimateMaxBlockDiff"]
+                for k in range(5)
+            ]
+            mx, mn = max(diffs), min(diffs)
+            if mx > DUP_BLOCK_DIFF_LIMIT * 2:
+                motion_cycles += 1
+                if mn < mx * 0.45 and mn < DUP_NOISY_DIFF_LIMIT * 2:
+                    dup_cycles += 1
+                    second_mn = sorted(diffs)[1]
+                    if second_mn > DUP_BLOCK_DIFF_LIMIT * 2 and mn < second_mn * 0.45:
+                        pan_dup_phases.append((base_idx + g * 5 + diffs.index(mn)) % 5)
+
+    return motion_cycles, dup_cycles, pan_dup_phases
+
+
 def deinterlace(clip: vs.VideoNode) -> vs.VideoNode:
     num = clip.num_frames
-    ratios = (0.05, 0.15, 0.30, 0.45, 0.60, 0.75, 0.90)
+    fps = clip.fps_num / clip.fps_den if clip.fps_den else 0.0
+    ratios = (0.05, 0.12, 0.20, 0.28, 0.36, 0.44, 0.52, 0.60, 0.68, 0.76, 0.84, 0.92)
     sample_indices = sorted({min(num - 1, max(0, int(num * r))) for r in ratios})
 
     fields = [
@@ -48,6 +94,19 @@ def deinterlace(clip: vs.VideoNode) -> vs.VideoNode:
         if (fb := clip.get_frame(idx).props.get("_FieldBased", 0)) > 0
     ]
     if not fields:
+        if 28.5 <= fps <= 30.5 and num >= 10:
+            motion_cycles, dup_cycles, pan_dup_phases = probe_decimate_cadence(
+                clip, sample_indices, order=None
+            )
+            if motion_cycles > 0 and dup_cycles * 2 >= motion_cycles:
+                if len(pan_dup_phases) >= 3 and len(set(pan_dup_phases)) == 1:
+                    phase = pan_dup_phases[0]
+                    offsets = [i for i in range(5) if i != phase]
+                    log(f"检测到逐行 29.97p 固定相位重复帧 (phase={phase})，已按周期抽帧还原 23.976fps。")
+                    return core.std.SelectEvery(clip, cycle=5, offsets=offsets)
+                log("检测到逐行 29.97p 重复帧片源，已执行 VDecimate 还原 23.976fps。")
+                return core.vivtc.VDecimate(clip)
+
         log("检测到逐行片源，跳过反交错。")
         return clip
 
@@ -66,29 +125,11 @@ def deinterlace(clip: vs.VideoNode) -> vs.VideoNode:
         prop_src=vfm_clip,
     )
 
-    fps = clip.fps_num / clip.fps_den if clip.fps_den else 0.0
     if 28.5 <= fps <= 30.5 and num >= 10:
-        motion_cycles = 0
-        telecine_cycles = 0
-        for idx in sample_indices:
-            base_idx = (idx // 5) * 5
-            if base_idx < 2 or base_idx + 5 > num:
-                continue
-            # 先裁剪 7 帧窗口再做 VFM + VDecimate 探测，避免 VDecimate 从第 0 帧全片顺序扫描
-            win = core.vivtc.VFM(clip[base_idx - 2 : base_idx + 5], order=order)
-            probe = core.vivtc.VDecimate(
-                core.std.Median(to_gray8(win)), chroma=False, dryrun=True
-            )
-            diffs = [
-                probe.get_frame(2 + k).props["VDecimateMaxBlockDiff"]
-                for k in range(5)
-            ]
-            if max(diffs) > DUP_BLOCK_DIFF_LIMIT * 2:
-                motion_cycles += 1
-                if min(diffs) < DUP_BLOCK_DIFF_LIMIT * 2:
-                    telecine_cycles += 1
-
-        if motion_cycles == 0 or telecine_cycles * 2 >= motion_cycles:
+        motion_cycles, dup_cycles, _ = probe_decimate_cadence(
+            clip, sample_indices, order=order
+        )
+        if motion_cycles == 0 or dup_cycles * 2 >= motion_cycles:
             log(f"检测到 3:2 Telecine 片源 ({order_name})，已执行 IVTC 还原 23.976fps。")
             return core.vivtc.VDecimate(matched)
 
@@ -136,7 +177,7 @@ def interpolate_anime_2x(base: vs.VideoNode, meta: vs.VideoNode) -> vs.VideoNode
     - 一拍三 (3s): 直接在前后原画间均匀补 1/6, 2/6, 3/6, 4/6, 5/6
     - 刻意静止帧 (连续停留 >=4 帧) 与转场边界: 零插帧直接输出原帧
     """
-    if base.num_frames < 4:
+    if base.num_frames < 5:
         return core.rife.RIFE(
             base,
             model_path=MODEL_PATH_RIFE,
@@ -196,63 +237,76 @@ def interpolate_anime_2x(base: vs.VideoNode, meta: vs.VideoNode) -> vs.VideoNode
         _SceneChangePrev=1,
         _SceneChangeNext=1,
     )
+    meta_safe = non_dup + meta[1:]
     props_2x = [
         double_frames(c)
         for c in (
-            non_dup * 2 + meta[:-2],
-            non_dup + meta[:-1],
-            non_dup + meta[1:],
-            meta[1:] + non_dup,
-            meta[2:] + non_dup * 2,
-            meta[3:] + non_dup * 3,
+            non_dup * 3 + meta_safe[:-3],
+            non_dup * 2 + meta_safe[:-2],
+            non_dup + meta_safe[:-1],
+            meta_safe,
+            meta_safe[1:] + non_dup,
+            meta_safe[2:] + non_dup * 2,
+            meta_safe[3:] + non_dup * 3,
+            meta_safe[4:] + non_dup * 4,
         )
     ]
-
-    def is_dup(f: vs.VideoFrame) -> bool:
-        return (
-            f.props.get("_SceneChangePrev", 0) == 0
-            and f.props["VDecimateMaxBlockDiff"] < DUP_BLOCK_DIFF_LIMIT
-        )
 
     def is_cut(f: vs.VideoFrame) -> bool:
         return f.props.get("_SceneChangePrev", 0) != 0
 
+    def is_dup(frames: list[vs.VideoFrame], idx: int) -> bool:
+        cur = frames[idx]
+        if is_cut(cur):
+            return False
+        diff = cur.props["VDecimateMaxBlockDiff"]
+        if diff < DUP_BLOCK_DIFF_LIMIT:
+            return True
+        if diff < DUP_NOISY_DIFF_LIMIT:
+            prev_f = frames[idx - 1]
+            next_f = frames[idx + 1]
+            prev_diff = 0 if is_cut(prev_f) else prev_f.props["VDecimateMaxBlockDiff"]
+            next_diff = 0 if is_cut(next_f) else next_f.props["VDecimateMaxBlockDiff"]
+            if max(prev_diff, next_diff) > diff * 12:
+                return True
+        return False
+
     def select_frame(n: int, f: list[vs.VideoFrame]) -> vs.VideoNode:
         sub = n & 1
-        d_m2, d_m1, d_0, d_p1, d_p2, d_p3 = (is_dup(x) for x in f)
+        d_m2, d_m1, d_0, d_p1, d_p2, d_p3 = (is_dup(f, idx) for idx in range(1, 7))
 
         if not d_0:
             # 当前源帧 i 为新原画起点 s = i
             if sub == 0:
                 return out_orig
             if not d_p1:
-                return out_1s_1 if not is_cut(f[3]) else out_orig
+                return out_1s_1 if not is_cut(f[4]) else out_orig
             if not d_p2:
-                return out_2s_1 if not is_cut(f[4]) else out_orig
+                return out_2s_1 if not is_cut(f[5]) else out_orig
             if not d_p3:
-                return out_3s_1 if not is_cut(f[5]) else out_orig
+                return out_3s_1 if not is_cut(f[6]) else out_orig
             return out_orig
 
         if not d_m1:
             # 当前源帧 i 为第 1 个重复帧 (s = i - 1)
             if not d_p1:
-                if is_cut(f[3]):
+                if is_cut(f[4]):
                     return out_orig
                 return out_2s_2 if sub == 0 else out_2s_3
             if not d_p2:
-                if is_cut(f[4]):
+                if is_cut(f[5]):
                     return out_orig
                 return out_3s_2 if sub == 0 else out_3s_3
             return out_orig
 
         if not d_m2:
             # 当前源帧 i 为第 2 个重复帧 (s = i - 2)
-            if not d_p1 and not is_cut(f[3]):
+            if not d_p1 and not is_cut(f[4]):
                 return out_3s_4 if sub == 0 else out_3s_5
             return out_orig
 
         # 连续 >=4 帧的刻意静止画面：全程保持静止原帧；仅在静止结束恢复运动且非转场的最后一拍补半步过渡
-        if sub == 1 and not d_p1 and not is_cut(f[3]):
+        if sub == 1 and not d_p1 and not is_cut(f[4]):
             return out_1s_1
         return out_orig
 
@@ -274,7 +328,7 @@ def process_clip(clip: vs.VideoNode, use_rife: bool) -> vs.VideoNode:
             clip, sc_y8, props=["_SceneChangeNext", "_SceneChangePrev"]
         )
         meta_clip = core.vivtc.VDecimate(
-            core.std.Median(sc_y8), chroma=False, dryrun=True
+            smooth_gray8(sc_y8), chroma=False, dryrun=True
         )
 
     # 转换至 BT.709 色域的 16-bit 半精度浮点 RGBH，直接喂入原生 FP16 ONNX 超分模型
