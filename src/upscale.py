@@ -177,6 +177,7 @@ def interpolate_anime_2x(base: vs.VideoNode, meta: vs.VideoNode) -> vs.VideoNode
     - 一拍三 (3s): 直接在前后原画间均匀补 1/6, 2/6, 3/6, 4/6, 5/6
     - 刻意静止帧 (连续停留 >=4 帧) 与转场边界: 零插帧直接输出原帧
     """
+    use_uhd = base.width >= 3840 or base.height >= 2160
     if base.num_frames < 5:
         return core.rife.RIFE(
             base,
@@ -186,7 +187,7 @@ def interpolate_anime_2x(base: vs.VideoNode, meta: vs.VideoNode) -> vs.VideoNode
             gpu_id=0,
             gpu_thread=2,
             tta=False,
-            uhd=False,
+            uhd=use_uhd,
             sc=True,
             skip=False,
         )
@@ -206,7 +207,7 @@ def interpolate_anime_2x(base: vs.VideoNode, meta: vs.VideoNode) -> vs.VideoNode
         gpu_id=0,
         gpu_thread=2,
         tta=False,
-        uhd=False,
+        uhd=use_uhd,
         sc=False,
         skip=False,
     )
@@ -331,33 +332,50 @@ def process_clip(clip: vs.VideoNode, use_rife: bool) -> vs.VideoNode:
             smooth_gray8(sc_y8), chroma=False, dryrun=True
         )
 
-    # 转换至 BT.709 色域的 16-bit 半精度浮点 RGBH，直接喂入原生 FP16 ONNX 超分模型
-    clip = core.resize.Bicubic(
-        clip, format=vs.RGBH, primaries_s="709", transfer_s="709"
-    )
-    clip = core.ort.Model(
-        clip,
-        MODEL_PATH_HSR,
-        provider="DML",
-        fp16=True,
-        verbosity=2,
-    )
+    needs_upscale = clip.width < TARGET_WIDTH or clip.height < TARGET_HEIGHT
+    if needs_upscale:
+        # 转换至 BT.709 色域的 16-bit 半精度浮点 RGBH，直接喂入原生 FP16 ONNX 超分模型
+        clip = core.resize.Bicubic(
+            clip, format=vs.RGBH, primaries_s="709", transfer_s="709"
+        )
+        clip = core.ort.Model(
+            clip,
+            MODEL_PATH_HSR,
+            provider="DML",
+            fp16=True,
+            verbosity=2,
+        )
+    else:
+        log(f"检测到输入分辨率为 {clip.width}x{clip.height}（>= 1080p），跳过超分并保持原分辨率。")
 
     if use_rife and meta_clip is not None:
-        # 先缩放到 1920x1080 并转为 RIFE 所需的 32-bit 浮点 RGBS，减少 720p->2K 冗余开销并修正 480p 几何比例
-        clip = core.resize.Lanczos(
-            clip, width=TARGET_WIDTH, height=TARGET_HEIGHT, format=vs.RGBS
-        )
+        if needs_upscale:
+            # 先缩放到 1920x1080 并转为 RIFE 所需的 32-bit 浮点 RGBS，减少 720p->2K 冗余开销并修正 480p 几何比例
+            clip = core.resize.Lanczos(
+                clip, width=TARGET_WIDTH, height=TARGET_HEIGHT, format=vs.RGBS
+            )
+        else:
+            clip = core.resize.Bicubic(
+                clip, format=vs.RGBS, primaries_s="709", transfer_s="709"
+            )
         clip = core.std.Limiter(clip, min=0.0, max=1.0)
         clip = interpolate_anime_2x(clip, meta_clip)
         clip = core.resize.Bicubic(clip, format=vs.YUV420P10, matrix_s="709")
-    else:
+    elif needs_upscale:
         clip = core.resize.Lanczos(
             clip,
             width=TARGET_WIDTH,
             height=TARGET_HEIGHT,
             format=vs.YUV420P10,
             matrix_s="709",
+        )
+    else:
+        clip = core.resize.Bicubic(
+            clip,
+            format=vs.YUV420P10,
+            matrix_s="709",
+            primaries_s="709",
+            transfer_s="709",
         )
 
     props_out = dict(_SARNum=1, _SARDen=1, _FieldBased=0)
